@@ -2,6 +2,31 @@
 
 This is a log for tracking bugs.
 
+## Viewer counter and overlay don't match the picture at 29.97 fps or after a pause (fixed)
+
+**Status:** Fixed in PR paninski-lab/lightning-pose-app#226 (branch `fix/viewer-frame-accuracy`; issues paninski-lab/lightning-pose-app#222 and paninski-lab/lightning-pose-app#225).
+
+**Symptoms:**
+- At 29.97, 23.976 or 59.94 fps the Viewer drifted: counter 1500 showed picture 1498 (2900 showed 2897), the keypoint overlay was drawn for the counter's frame, and "Add current frame" could queue a different frame from the one on screen.
+- Pausing in the second half of a frame put the counter and overlay one frame ahead of the picture.
+
+**Cause:**
+- `routes/ffprobe.py` returned `fps` as `round(num/den)`, and the project cache kept that rounded value.
+- The Viewer seeked to the start of a frame (`frame/fps`) and counted frames with `Math.round(currentTime * fps)`.
+
+**Fix:**
+- ffprobe returns the exact float fps. Cache entries carry `PROBE_VERSION = 2`, so old entries are probed again once.
+- Frame/time conversion lives in one place, `web_ui/src/app/video-player/frame-time.ts`: the frame is floor + 0.05 tolerance, seeks go to mid-frame (`(n + 0.5) / fps`), and a typed time that matches a frame's shown time goes to that frame (`frameAtShownTime`).
+- Pause settles on a frame and seeks there. Play starts every view from the same mid-frame time.
+- The multiview frame-rate warning names each view's rate.
+
+**Tests:**
+- `tests/routes/test_ffprobe.py`: 3 new tests for exact fps and the cache version.
+- `video-player-state.spec.ts`: the "frame accuracy (#222, #225)" block, and "play starts every video from the same mid-frame time".
+- `frame-time.spec.ts`, `frame-rate-warning.spec.ts`.
+- `video-player-controls.component.spec.ts`: "committing the shown time stays on the same frame" (600 frames each at 30, 29.97 and 59.94 fps).
+- The new tests fail on the old code.
+
 ## Refresh during a save ignores the save (fixed)
 
 **Status:** Fixed in PR paninski-lab/lightning-pose-app#201 (branch `fix/review-followups`; found in the 2.4.4.0 release review; no issue).
