@@ -1,6 +1,6 @@
 # Crop and zoom (LP "cropzoom") in LPA
 
-Status: design, not started. Issue: paninski-lab/lightning-pose-app#209.
+Status: decisions made 2026-12-03 (below); build started. Issue: paninski-lab/lightning-pose-app#209.
 
 LP reference: `lightning-pose/` at `eed0301` ("end-to-end singleview cropzoom pipeline", LP #508, released in LP 2.4.4). User guide: `docs/source/user_guide_advanced/cropzoom_pipeline.rst`. Bbox file format: `docs/source/directory_structure_reference/bounding_box_file_format.rst`.
 
@@ -144,6 +144,15 @@ An EKS model may use crop-and-zoom pose models as members; the member step is ju
 ### Migration 004
 
 Change 004 to leave `data_dir`/`video_dir` alone for models with `cropzoom.yaml`, or to point them at the detector's current `cropped_images`/`cropped_videos`. The second keeps the config correct when the project moves. Add a test with a crop-and-zoom model folder.
+
+## Decisions (2026-12-03)
+
+Jordan answered open questions 1-5 (Session approval Q-14):
+1. One box setting per detector (option a). A second pose model on the same detector reuses its setting, filled in and locked. Upstream option c stays a possible LP proposal later.
+2. Supervised pose models only in v1. Semi-supervised losses are off when a detector is chosen; train with eval.predict_vids_after_training=false.
+3. A detector trained on a subset of keypoints gets its label file written by LPA inside the detector folder, regenerated from the project label file before each use. The user picks only the keypoints.
+4. Single-view only, no box smoothing, in v1.
+Question 6 needs no decision for v1 (LPA does not show the pose model's labeled-frame predictions).
 
 ## Open questions (for Jordan)
 
