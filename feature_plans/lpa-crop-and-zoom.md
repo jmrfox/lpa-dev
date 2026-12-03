@@ -1,6 +1,6 @@
 # Crop and zoom (LP "cropzoom") in LPA
 
-Status: decisions made 2026-12-03 (below); build started. Issue: paninski-lab/lightning-pose-app#209.
+Status: built in PR paninski-lab/lightning-pose-app#228 (in review). Decisions 2026-12-03 below. Issue: paninski-lab/lightning-pose-app#209.
 
 LP reference: `lightning-pose/` at `eed0301` ("end-to-end singleview cropzoom pipeline", LP #508, released in LP 2.4.4). User guide: `docs/source/user_guide_advanced/cropzoom_pipeline.rst`. Bbox file format: `docs/source/directory_structure_reference/bounding_box_file_format.rst`.
 
@@ -153,6 +153,12 @@ Jordan answered open questions 1-5 (Session approval Q-14):
 3. A detector trained on a subset of keypoints gets its label file written by LPA inside the detector folder, regenerated from the project label file before each use. The user picks only the keypoints.
 4. Single-view only, no box smoothing, in v1.
 Question 6 needs no decision for v1 (LPA does not show the pose model's labeled-frame predictions).
+
+## Corrections from the build (PR #228)
+
+- The subset detector label file is `<det>/detector/detector_labels.csv` (a subfolder). LP `train` copies the label csv into the model folder by name and raises `SameFileError` if it is already there.
+- Inference uses LP's `--batch_size` for all models, not only crop-and-zoom ones.
+- The Viewer's keypoint list comes from project.yaml `keypoint_names`: `predict --detector` also writes the detector's own `video_preds`, with fewer keypoints.
 
 ## Open questions (for Jordan)
 

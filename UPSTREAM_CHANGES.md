@@ -68,3 +68,7 @@ The full investigation is in `feature_plans/lpa-eks-linear-nonlinear.md`.
 **What LPA does meanwhile:** one box setting per detector (`feature_plans/lpa-crop-and-zoom.md`, open question 1).
 
 **What LPA can remove once done:** the one-setting lock; crops would go in each pose model's own folder.
+
+## litpose train: guard the label csv copy (found in LPA #228)
+
+`litpose train` copies `data.csv_file` into the model folder with `shutil.copyfile`. When the csv already sits in the model folder under the same name, this raises `SameFileError` and training fails. A same-file check (skip the copy) would fix it. LPA works around it by keeping the detector's label file in a subfolder. Not proposed to LP yet.
