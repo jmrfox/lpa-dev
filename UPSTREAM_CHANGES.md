@@ -72,3 +72,7 @@ The full investigation is in `feature_plans/lpa-eks-linear-nonlinear.md`.
 ## litpose train: guard the label csv copy (found in LPA #228)
 
 `litpose train` copies `data.csv_file` into the model folder with `shutil.copyfile`. When the csv already sits in the model folder under the same name, this raises `SameFileError` and training fails. A same-file check (skip the copy) would fix it. LPA works around it by keeping the detector's label file in a subfolder. Not proposed to LP yet.
+
+## litpose create_bbox: confidence threshold (filed as paninski-lab/lightning-pose#543)
+
+`create_bbox` uses every anchor, but `predict --detector` drops anchors below `--detector_confidence_thresh`, so training crops and inference boxes disagree when a detector keypoint is poorly learned. Until LP adds `--confidence_thresh`, LPA (PR #228) computes training boxes with LP's own `KeypointBboxStage` and writes them in create_bbox's format. Once #543 lands, switch back to the CLI.
