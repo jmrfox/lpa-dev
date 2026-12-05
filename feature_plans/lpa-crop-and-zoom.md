@@ -1,6 +1,6 @@
 # Crop and zoom (LP "cropzoom") in LPA
 
-Status: built in PR paninski-lab/lightning-pose-app#228 (in review). Decisions 2026-12-03 below. Issue: paninski-lab/lightning-pose-app#209.
+Status: v1 shipped in PR paninski-lab/lightning-pose-app#234 (merged 2026-12-04, LPA 2.4.4.1.dev1). #228 was closed unmerged and rebuilt smaller (Session decisions D-19 and D-21). Decisions 2026-12-03 below; see "Shipped in v1" for what changed since. Issue: paninski-lab/lightning-pose-app#209.
 
 LP reference: `lightning-pose/` at `eed0301` ("end-to-end singleview cropzoom pipeline", LP #508, released in LP 2.4.4). User guide: `docs/source/user_guide_advanced/cropzoom_pipeline.rst`. Bbox file format: `docs/source/directory_structure_reference/bounding_box_file_format.rst`.
 
@@ -153,6 +153,15 @@ Jordan answered open questions 1-5 (Session approval Q-14):
 3. A detector trained on a subset of keypoints gets its label file written by LPA inside the detector folder, regenerated from the project label file before each use. The user picks only the keypoints.
 4. Single-view only, no box smoothing, in v1.
 Question 6 needs no decision for v1 (LPA does not show the pose model's labeled-frame predictions).
+
+## Shipped in v1 (PR #234, 2026-12-04)
+
+- No subset detector (D-21): the detector is an ordinary single-view model trained on all keypoints; anchor keypoints choose which of them make the box. Decision 3 above is superseded.
+- Box size: fixed size by default, suggested from the labels (99th percentile of the needed side, times 1.1, rounded up to a multiple of 32, capped at the frame), with per-keypoint coverage. Ratio is an advanced option.
+- Training boxes come from LP's own `KeypointBboxStage` with the threshold (always use LP, D-19), until LP #543 adds `create_bbox --confidence_thresh`.
+- Labeled frames with fewer than 2 anchors at or above the threshold get LP's full-frame fallback (the app resets the stage before each frame). Seen once in 493 frames on charis-bot-up with `det2` (`12807_b/img00068309.png`, mouse in a corner with 4 of 8 keypoints labeled; only tailbase above 0.5). The log reports the count. Which rule labeled frames should use is the open question in LP #543.
+- Tested by Jordan in the app on 2026-12-04. The first `det2` failed because NVIDIA Windows driver 621.47 makes DALI crash under WSL in the post-training video prediction; rolling back to 621.40 fixed it.
+- Follow-ups: LPA #233.
 
 ## Corrections from the build (PR #228)
 
