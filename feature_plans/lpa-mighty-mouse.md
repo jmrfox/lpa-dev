@@ -17,7 +17,7 @@ LP reference: tag `v2.5.0` (`d61571f`): `lightning_pose/models/hub.py`, `api/mod
 - Licence confirmed once per computer, stored in `~/.lightning-pose/accepted_licenses.json` (`{"cc-by-nc-4.0": {"accepted_at": ...}}`). Add and download refuse (409) until it is confirmed; inference skips a ready-made model, with a reason, on a computer where it isn't.
 - The project gets `models/<fixed name>/pretrained.yaml` (`model: mightymouse-v14-base`), nothing else. Weights stay in the shared Hugging Face cache. Predictions land in the folder's `video_preds/` with `--output-dir`.
 - LP is asked through `utils/lp_hub.py` in a separate process (importing `lightning_pose.models.hub` loads torch, ~7 s), once at server start. "Is it downloaded" is checked in the HF cache with `try_to_load_from_cache` on LP's `HF_ORG` and file names, until LP-4.
-- Inference: `litpose predict <name> <videos> --skip_viz --output-dir <folder>` through the existing wrapper and GPU lock. Batch-size cache key `published_<name>`. The batch-size start itself is PR #247's job.
+- Inference: `litpose predict <name> <videos> --skip_viz --output-dir <folder>` through the existing wrapper and GPU lock, run from inside the model's folder (LP prefers an existing folder over a published name). Rebased on #247: a published name's backbone comes from LP's own `config.yaml` in the HF cache (`try_to_load_from_cache`; the wrapper fetches it if missing), so Mighty Mouse starts at 32 on the GPU; batch-size cache key `gpu:published:<name>`. Names outside the app's catalog are skipped.
 - Viewer: keypoint list is the union over one predictions file per model; each model draws only the keypoints in its own file.
 - LP < 2.5.0 (no `hub`): the card says to update Lightning Pose.
 
